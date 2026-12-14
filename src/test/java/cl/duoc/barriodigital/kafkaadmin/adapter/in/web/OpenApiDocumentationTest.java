@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import cl.duoc.barriodigital.kafkaadmin.application.usecase.KafkaRecordClient;
+import cl.duoc.barriodigital.kafkaadmin.infrastructure.security.ServiceIdentityFilter;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +17,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 @SpringBootTest(properties = {
-        "barriodigital.security.internal-token=test-token",
         "management.health.kafka.enabled=false"
 })
 @AutoConfigureMockMvc
@@ -49,7 +49,7 @@ class OpenApiDocumentationTest {
                         .value(KafkaOpenApi.CREATE_TOPIC_EXAMPLE))
                 .andExpect(jsonPath("$.paths['/api/kafka/topics'].post.responses['201']").exists())
                 .andExpect(jsonPath("$.paths['/api/kafka/topics'].get.responses['401'].description")
-                        .value(SecurityGateFilter.UNAUTHORIZED_MESSAGE))
+                        .value(ServiceIdentityFilter.UNAUTHORIZED_MESSAGE))
                 .andExpect(jsonPath("$.paths['/api/kafka/topics'].get.responses['403'].description")
                         .value(AdminCaller.FORBIDDEN_MESSAGE))
                 .andExpect(jsonPath("$.paths['/api/kafka/topics'].get.responses['503'].description")

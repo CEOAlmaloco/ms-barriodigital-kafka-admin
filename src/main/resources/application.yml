@@ -36,9 +36,11 @@ springdoc:
     path: /swagger-ui.html
 
 barriodigital:
-  security:
-    # Token compartido con el BFF. Sin él, /api/kafka/** responde 401.
-    internal-token: ${INTERNAL_TOKEN:}
+  edge:
+    # EP3.5-07: identidad firmada por el BFF. Sin token valido, todo salvo la salud responde 401.
+    identity-required: ${EDGE_IDENTITY_REQUIRED:true}
+    audience: kafka-admin
+    jwks-url: ${BFF_JWKS_URL:http://bff:8080/internal/jwks.json}
   kafka:
     # Reintento de la creación inicial de tópicos cuando Kafka no responde al arrancar.
     topics-init:

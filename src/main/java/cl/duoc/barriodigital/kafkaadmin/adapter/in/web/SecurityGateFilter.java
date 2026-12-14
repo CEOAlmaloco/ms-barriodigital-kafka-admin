@@ -2,7 +2,6 @@ package cl.duoc.barriodigital.kafkaadmin.adapter.in.web;
 
 import cl.duoc.barriodigital.kafkaadmin.adapter.in.web.dto.ErrorBody;
 
-import cl.duoc.barriodigital.kafkaadmin.infrastructure.config.InternalTokenProperties;
 import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -17,21 +16,16 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Orden EP3-03: primero {@code X-Internal-Token} (401), después rol Admin (403).
- * No lee ningún {@code X-User-*} sin token válido.
+ * Rol Admin (403). Corre después de {@code ServiceIdentityFilter}: los {@code X-User-*} que lee ya salen de la
+ * identidad firmada por el BFF; sin ella la llamada ni llega aquí (401).
  */
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE)
+@Order(Ordered.HIGHEST_PRECEDENCE + 5)
 public class SecurityGateFilter extends OncePerRequestFilter {
 
-    public static final String HEADER_INTERNAL_TOKEN = "X-Internal-Token";
-    public static final String UNAUTHORIZED_MESSAGE = "Token interno invalido";
-
-    private final InternalTokenProperties tokenProperties;
     private final ObjectMapper mapper;
 
-    public SecurityGateFilter(InternalTokenProperties tokenProperties, ObjectMapper mapper) {
-        this.tokenProperties = tokenProperties;
+    public SecurityGateFilter(ObjectMapper mapper) {
         this.mapper = mapper;
     }
 
@@ -47,20 +41,11 @@ public class SecurityGateFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain chain
     ) throws ServletException, IOException {
-        if (!tokenValid(request.getHeader(HEADER_INTERNAL_TOKEN))) {
-            write(response, 401, UNAUTHORIZED_MESSAGE, request.getRequestURI());
-            return;
-        }
         if (!AdminCaller.isAdmin(request.getHeader(AdminCaller.HEADER_USER_ROLES))) {
             write(response, 403, AdminCaller.FORBIDDEN_MESSAGE, request.getRequestURI());
             return;
         }
         chain.doFilter(request, response);
-    }
-
-    private boolean tokenValid(String presented) {
-        String expected = tokenProperties.getInternalToken();
-        return expected != null && !expected.isBlank() && expected.equals(presented);
     }
 
     private void write(HttpServletResponse response, int status, String message, String path) throws IOException {

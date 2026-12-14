@@ -31,7 +31,7 @@ Con los brokers prendidos y `KAFKA_BOOTSTRAP_SERVERS` correcto, la respuesta es 
 | Variable | Qué va |
 |---|---|
 | `KAFKA_BOOTSTRAP_SERVERS` | Brokers separados por coma. En local, `localhost:9092`. En EC2, DNS o IP privada de EC2-Kafka. |
-| `INTERNAL_TOKEN` | Valor del header `X-Internal-Token`. Sin él, `/api/kafka/**` responde 401. |
+| `EDGE_IDENTITY_REQUIRED` / `BFF_JWKS_URL` | EP3.5-07: exige el `Authorization: Bearer` firmado por el BFF (audiencia `kafka-admin`) y toma `X-User-*` del claim. Sin token válido, 401. `BFF_JWKS_URL` por defecto `http://bff:8080/internal/jwks.json`. Solo local: `EDGE_IDENTITY_REQUIRED=false` |
 
 Este servicio no ve el JWT: lo llama el BFF. Tras el token interno exige rol Admin en `X-User-Roles` (403 si falta).
 

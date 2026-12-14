@@ -1,5 +1,6 @@
 package cl.duoc.barriodigital.kafkaadmin.adapter.in.web;
 
+import cl.duoc.barriodigital.kafkaadmin.infrastructure.security.ServiceIdentityFilter;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.Content;
@@ -32,7 +33,7 @@ public class KafkaOpenApi {
                 .title("kafka-admin")
                 .version("v1")
                 .description("Administracion de topicos, consumer groups y DLT. "
-                        + "Exige X-Internal-Token y rol Admin en X-User-Roles."));
+                        + "Exige la identidad firmada por el BFF (Authorization: Bearer) y rol Admin."));
     }
 
     @Bean
@@ -86,7 +87,7 @@ public class KafkaOpenApi {
     }
 
     private static void codes(ApiResponses responses, Class<?> type, String method) {
-        responses.addApiResponse("401", error(401, SecurityGateFilter.UNAUTHORIZED_MESSAGE));
+        responses.addApiResponse("401", error(401, ServiceIdentityFilter.UNAUTHORIZED_MESSAGE));
         responses.addApiResponse("403", error(403, AdminCaller.FORBIDDEN_MESSAGE));
         responses.addApiResponse("503", error(503, "Kafka no esta disponible"));
         if ("create".equals(method) || "updateConfigs".equals(method) || "updatePartitions".equals(method)

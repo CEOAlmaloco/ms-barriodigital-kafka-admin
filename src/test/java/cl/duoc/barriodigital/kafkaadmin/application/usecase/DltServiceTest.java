@@ -22,7 +22,8 @@ import cl.duoc.barriodigital.kafkaadmin.adapter.in.web.dto.DltMessagesView;
 import cl.duoc.barriodigital.kafkaadmin.adapter.in.web.dto.DltReplayRequest;
 import cl.duoc.barriodigital.kafkaadmin.adapter.in.web.dto.DltReplayRequest.OffsetRef;
 import cl.duoc.barriodigital.kafkaadmin.adapter.in.web.dto.DltReplayResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -82,7 +83,7 @@ class DltServiceTest {
                 kafkaAdminService,
                 recordClient,
                 topics,
-                new ObjectMapper(),
+                JsonMapper.builder().build(),
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 auditEvents,
                 auditPublisher

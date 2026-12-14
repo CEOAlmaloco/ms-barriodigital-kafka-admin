@@ -372,23 +372,24 @@
             }
           },
           "name" : {
-            "pattern" : "^[A-Za-z0-9._-]{1,249}$",
             "type" : "string",
-            "example" : "demo.events"
+            "example" : "demo.events",
+            "minLength" : 1,
+            "pattern" : "^[A-Za-z0-9._-]{1,249}$"
           },
           "partitions" : {
-            "maximum" : 12,
-            "minimum" : 1,
             "type" : "integer",
             "format" : "int32",
-            "example" : 3
+            "example" : 3,
+            "maximum" : 12,
+            "minimum" : 1
           },
           "replicationFactor" : {
-            "maximum" : 3,
-            "minimum" : 1,
             "type" : "integer",
             "format" : "int32",
-            "example" : 3
+            "example" : 3,
+            "maximum" : 3,
+            "minimum" : 1
           }
         },
         "required" : [ "name", "partitions", "replicationFactor" ]
@@ -487,18 +488,16 @@
         "description" : "Replay selectivo: offsets o eventIds, uno de los dos",
         "properties" : {
           "eventIds" : {
-            "maxItems" : 100,
-            "minItems" : 0,
             "type" : "array",
             "example" : [ "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d" ],
             "items" : {
               "type" : "string",
               "example" : "[\"9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d\"]"
-            }
+            },
+            "maxItems" : 100,
+            "minItems" : 0
           },
           "offsets" : {
-            "maxItems" : 100,
-            "minItems" : 0,
             "type" : "array",
             "example" : [ {
               "offset" : 2040,
@@ -506,7 +505,9 @@
             } ],
             "items" : {
               "$ref" : "#/components/schemas/OffsetRef"
-            }
+            },
+            "maxItems" : 100,
+            "minItems" : 0
           }
         }
       },
@@ -751,7 +752,8 @@
           },
           "topic" : {
             "type" : "string",
-            "example" : "requests.events"
+            "example" : "requests.events",
+            "minLength" : 1
           }
         },
         "required" : [ "dryRun", "topic" ]
@@ -826,11 +828,11 @@
         "description" : "Nuevo total de particiones (solo puede aumentar)",
         "properties" : {
           "partitions" : {
-            "maximum" : 12,
-            "minimum" : 1,
             "type" : "integer",
             "format" : "int32",
-            "example" : 6
+            "example" : 6,
+            "maximum" : 12,
+            "minimum" : 1
           }
         },
         "required" : [ "partitions" ]

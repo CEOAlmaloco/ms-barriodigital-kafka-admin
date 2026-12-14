@@ -13,7 +13,8 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
@@ -34,7 +35,7 @@ class AuditPublisherTest {
     @BeforeEach
     void setUp() {
         sender = mock(AuditKafkaSender.class);
-        ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
+        ObjectMapper mapper = JsonMapper.builder().build();
         publisher = new AuditPublisher(sender, mapper);
         logger = (Logger) LoggerFactory.getLogger(AuditPublisher.class);
         appender = new ListAppender<>();

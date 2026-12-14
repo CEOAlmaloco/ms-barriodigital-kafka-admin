@@ -7,14 +7,15 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.networknt.schema.JsonSchema;
-import com.networknt.schema.JsonSchemaFactory;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
+import com.networknt.schema.Schema;
+import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SchemaLocation;
-import com.networknt.schema.SchemaValidatorsConfig;
-import com.networknt.schema.SpecVersion;
+import com.networknt.schema.SchemaRegistryConfig;
+import com.networknt.schema.SpecificationVersion;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -39,11 +40,11 @@ class EventSchemaContractTest {
 
     private static final Path EVENTS = Path.of("contracts", "events");
     private static final Instant NOW = Instant.parse("2026-11-12T12:45:08.003Z");
-    private static final ObjectMapper JSON = new ObjectMapper();
-    private static final JsonSchemaFactory FACTORY = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
-    private static final SchemaValidatorsConfig CONFIG = SchemaValidatorsConfig.builder()
+    private static final ObjectMapper JSON = JsonMapper.builder().build();
+    private static final SchemaRegistryConfig CONFIG = SchemaRegistryConfig.builder()
             .formatAssertionsEnabled(true)
             .build();
+    private static final SchemaRegistry FACTORY = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12, b -> b.schemaRegistryConfig(CONFIG).schemas(EventSchemaContractTest::readSchema));
 
     private final AuditEventFactory events = new AuditEventFactory(Clock.fixed(NOW, ZoneOffset.UTC));
 
@@ -82,7 +83,7 @@ class EventSchemaContractTest {
                 .findFirst()
                 .orElseThrow();
         ObjectNode event = (ObjectNode) publish(created.getValue());
-        JsonSchema schema = schema(created.getKey());
+        Schema schema = schema(created.getKey());
 
         ObjectNode withSequence = event.deepCopy();
         withSequence.put("sequence", 1);
@@ -117,7 +118,7 @@ class EventSchemaContractTest {
     /** El JSON tal como AuditPublisher lo envía a Kafka. */
     private static JsonNode publish(AuditEnvelope envelope) throws Exception {
         AuditKafkaSender sender = mock(AuditKafkaSender.class);
-        AuditPublisher publisher = new AuditPublisher(sender, new ObjectMapper());
+        AuditPublisher publisher = new AuditPublisher(sender, JsonMapper.builder().build());
         try {
             publisher.publish(envelope);
             ArgumentCaptor<String> json = ArgumentCaptor.forClass(String.class);
@@ -128,8 +129,20 @@ class EventSchemaContractTest {
         }
     }
 
-    private static JsonSchema schema(String eventType) {
+    private static Schema schema(String eventType) {
         Path file = EVENTS.resolve(eventType + ".v1.schema.json");
-        return FACTORY.getSchema(SchemaLocation.of(file.toAbsolutePath().toUri().toString()), CONFIG);
+        return FACTORY.getSchema(SchemaLocation.of(file.toAbsolutePath().toUri().toString()));
+    }
+
+    /** Lee del disco los esquemas de contracts/events y los que referencian. */
+    private static String readSchema(String iri) {
+        if (!iri.startsWith("file:")) {
+            return null;
+        }
+        try {
+            return java.nio.file.Files.readString(java.nio.file.Path.of(java.net.URI.create(iri)));
+        } catch (java.io.IOException e) {
+            return null;
+        }
     }
 }

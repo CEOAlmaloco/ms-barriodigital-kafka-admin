@@ -131,7 +131,6 @@ class KafkaAdminServiceTest {
 
         verify(admin, never()).createTopics(anyCollection(), any(CreateTopicsOptions.class));
         verify(admin, never()).incrementalAlterConfigs(org.mockito.ArgumentMatchers.<Map<ConfigResource, java.util.Collection<org.apache.kafka.clients.admin.AlterConfigOp>>>any(), any());
-        verify(admin, never()).alterConfigs(org.mockito.ArgumentMatchers.<Map<ConfigResource, Config>>any(), any());
     }
 
     @Test
@@ -151,7 +150,6 @@ class KafkaAdminServiceTest {
         assertThat(output).contains("requests.events").contains("retention.ms");
         verify(admin, never()).createTopics(anyCollection(), any(CreateTopicsOptions.class));
         verify(admin, never()).incrementalAlterConfigs(org.mockito.ArgumentMatchers.<Map<ConfigResource, java.util.Collection<org.apache.kafka.clients.admin.AlterConfigOp>>>any(), any());
-        verify(admin, never()).alterConfigs(org.mockito.ArgumentMatchers.<Map<ConfigResource, Config>>any(), any());
     }
 
     @Test

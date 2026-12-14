@@ -1,7 +1,6 @@
 package cl.duoc.barriodigital.kafkaadmin.adapter.out.messaging;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.annotation.PreDestroy;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
@@ -38,9 +37,7 @@ public class AuditPublisher {
 
     public AuditPublisher(AuditKafkaSender sender, ObjectMapper objectMapper) {
         this.sender = sender;
-        this.objectMapper = objectMapper.copy()
-                .findAndRegisterModules()
-                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        this.objectMapper = objectMapper;
         this.worker = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "audit-timeline-publisher");
             t.setDaemon(true);

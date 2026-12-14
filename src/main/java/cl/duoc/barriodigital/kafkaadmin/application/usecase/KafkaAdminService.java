@@ -246,7 +246,7 @@ public class KafkaAdminService {
         }
         try {
             DescribeTopicsResult result = admin.describeTopics(topicNames);
-            return result.all().get(ADMIN_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+            return result.allTopicNames().get(ADMIN_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
         } catch (Exception e) {
             throw unavailable(e);
         }
@@ -392,7 +392,7 @@ public class KafkaAdminService {
         try {
             DescribeTopicsResult result = admin.describeTopics(topicNames);
             Map<String, TopicDescription> described =
-                    result.all().get(ADMIN_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+                    result.allTopicNames().get(ADMIN_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
             Map<String, Integer> out = new java.util.HashMap<>();
             described.forEach((name, d) -> out.put(name, d.partitions().size()));
             return out;

@@ -1,9 +1,10 @@
 package cl.duoc.barriodigital.kafkaadmin.contract;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.node.ObjectNode;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import org.junit.jupiter.api.Test;
@@ -17,8 +18,8 @@ import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -57,7 +58,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class OpenApiContractTest {
 
     private static final Path CONTRACT = Path.of("contracts", "openapi.json");
-    private static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+    private static final ObjectMapper JSON = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
 
     @Autowired
     MockMvc mvc;
@@ -88,7 +89,7 @@ class OpenApiContractTest {
         Map<String, Integer> uses = new HashMap<>();
         spec.path("paths").forEach(path -> path.forEach(operation ->
                 uses.merge(baseOperationId(operation), 1, Integer::sum)));
-        spec.path("paths").fields().forEachRemaining(path -> path.getValue().fields().forEachRemaining(operation -> {
+        spec.path("paths").properties().iterator().forEachRemaining(path -> path.getValue().properties().iterator().forEachRemaining(operation -> {
             if (operation.getValue() instanceof ObjectNode node && uses.get(baseOperationId(node)) > 1) {
                 String route = path.getKey().replaceAll("[^A-Za-z0-9]+", "_").replaceAll("^_|_$", "");
                 node.put("operationId", operation.getKey() + "_" + route);

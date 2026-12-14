@@ -10,7 +10,7 @@ import org.apache.kafka.clients.admin.AdminClient;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(properties = {
         "barriodigital.security.internal-token=test-token",
@@ -27,10 +27,10 @@ class KafkaAdminApplicationTest {
     @Autowired
     private InternalTokenProperties tokenProperties;
 
-    @MockBean
+    @MockitoBean
     private AdminClient adminClient;
 
-    @MockBean
+    @MockitoBean
     private KafkaRecordClient recordClient;
 
     @Test

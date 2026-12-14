@@ -1,0 +1,19 @@
+name: Soporte
+
+on:
+  pull_request:
+    branches: [develop, main]
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  soporte:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Avisa si Spring Boot pierde soporte
+        run: python3 .github/scripts/soporte_boot.py

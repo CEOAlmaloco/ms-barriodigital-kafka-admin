@@ -2,7 +2,6 @@ package cl.duoc.barriodigital.kafkaadmin;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cl.duoc.barriodigital.kafkaadmin.infrastructure.config.InternalTokenProperties;
 import cl.duoc.barriodigital.kafkaadmin.infrastructure.config.KafkaGroupsProperties;
 import cl.duoc.barriodigital.kafkaadmin.infrastructure.config.KafkaTopicsProperties;
 import cl.duoc.barriodigital.kafkaadmin.application.usecase.KafkaRecordClient;
@@ -13,7 +12,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(properties = {
-        "barriodigital.security.internal-token=test-token",
         "management.health.kafka.enabled=false"
 })
 class KafkaAdminApplicationTest {
@@ -24,9 +22,6 @@ class KafkaAdminApplicationTest {
     @Autowired
     private KafkaGroupsProperties groupsProperties;
 
-    @Autowired
-    private InternalTokenProperties tokenProperties;
-
     @MockitoBean
     private AdminClient adminClient;
 
@@ -35,7 +30,7 @@ class KafkaAdminApplicationTest {
 
     @Test
     void elContextoArranca() {
-        assertThat(tokenProperties.getInternalToken()).isEqualTo("test-token");
+        assertThat(topicsProperties).isNotNull();
     }
 
     @Test
